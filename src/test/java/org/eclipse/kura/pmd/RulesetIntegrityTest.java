@@ -38,13 +38,14 @@ import net.sourceforge.pmd.lang.rule.RuleSetLoader;
 import net.sourceforge.pmd.util.log.PmdReporter;
 
 /**
- * Checks on the rulesets as a whole: they load cleanly, the rules they share are identical, and every rule that needs
- * a test has one.
+ * Checks on the rulesets as a whole: they load cleanly, the rules shared by the EJCS rulesets are identical, and every
+ * rule that needs a test has one.
  */
 class RulesetIntegrityTest {
 
     @ParameterizedTest
-    @ValueSource(strings = { TestedRules.BI_RULESET, TestedRules.SIL2_RULESET })
+    @ValueSource(strings = { TestedRules.BI_RULESET, TestedRules.SIL2_RULESET,
+            TestedRules.TEST_ANNOTATIONS_RULESET })
     void rulesetLoadsWithoutWarnings(String ruleset) {
         RecordingReporter reporter = new RecordingReporter();
         PMDConfiguration configuration = new PMDConfiguration();
@@ -81,9 +82,10 @@ class RulesetIntegrityTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = { TestedRules.BI_RULESET, TestedRules.SIL2_RULESET })
+    @ValueSource(strings = { TestedRules.BI_RULESET, TestedRules.SIL2_RULESET,
+            TestedRules.TEST_ANNOTATIONS_RULESET })
     void everyCustomOrConfiguredRuleIsTested(String ruleset) {
-        List<String> tested = TestedRules.BI_RULESET.equals(ruleset) ? TestedRules.BI : TestedRules.SIL2;
+        List<String> tested = TestedRules.of(ruleset);
 
         for (Rule rule : load(ruleset).getRules()) {
             boolean custom = !(rule instanceof RuleReference);

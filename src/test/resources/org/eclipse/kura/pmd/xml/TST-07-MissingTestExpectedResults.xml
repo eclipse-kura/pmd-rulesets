@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+
+    Copyright (c) 2026 Eurotech and/or its affiliates and others
+
+    This program and the accompanying materials are made
+    available under the terms of the Eclipse Public License 2.0
+    which is available at https://www.eclipse.org/legal/epl-2.0/
+
+    SPDX-License-Identifier: EPL-2.0
+
+    Contributors:
+     Eurotech
+
+-->
+<test-data
+    xmlns="http://pmd.sourceforge.net/rule-tests"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://pmd.sourceforge.net/rule-tests http://pmd.sourceforge.net/rule-tests_1_0_0.xsd">
+
+    <test-code>
+        <description>Annotated test without @TestExpectedResults</description>
+        <expected-problems>1</expected-problems>
+        <expected-linenumbers>12</expected-linenumbers>
+        <expected-messages>
+            <message>TST-07: a test shall have a @TestExpectedResults or call TestSpecification.expectedResults</message>
+        </expected-messages>
+        <code><![CDATA[
+import org.eclipse.kura.test.annotations.*;
+import org.junit.Test;
+
+public class FooTest {
+
+    @Test
+    @TestIssue("KURA-987")
+    @TestLevel(Levels.UNIT)
+    @TestTechnique(Techniques.FT)
+    @TestDescription("Reads a word")
+    @TestData("Payload 01 02")
+    public void incomplete() {
+    }
+}
+]]></code>
+    </test-code>
+
+    <test-code>
+        <description>JUnit 5 parameterized test without @TestExpectedResults</description>
+        <expected-problems>1</expected-problems>
+        <expected-linenumbers>12</expected-linenumbers>
+        <code><![CDATA[
+import org.eclipse.kura.test.annotations.*;
+import org.junit.jupiter.params.ParameterizedTest;
+
+public class FooTest {
+
+    @ParameterizedTest
+    @TestIssue("KURA-987")
+    @TestLevel(Levels.UNIT)
+    @TestTechnique(Techniques.FT)
+    @TestDescription("Reads a word")
+    @TestData("Payload 01 02")
+    public void incomplete() {
+    }
+}
+]]></code>
+    </test-code>
+
+    <test-code>
+        <description>TestSpecification call in the test body, also nested or fully qualified</description>
+        <expected-problems>0</expected-problems>
+        <code><![CDATA[
+import org.eclipse.kura.test.annotations.*;
+import org.junit.Test;
+
+public class FooTest {
+
+    @Test
+    @TestIssue("KURA-987")
+    @TestLevel(Levels.UNIT)
+    @TestTechnique(Techniques.FT)
+    @TestDescription("Reads a word")
+    @TestData("Payload 01 02")
+    public void call() {
+        TestSpecification.expectedResults("Payload %s", this.payload);
+    }
+
+    @Test
+    @TestIssue("KURA-987")
+    @TestLevel(Levels.UNIT)
+    @TestTechnique(Techniques.FT)
+    @TestDescription("Reads a word")
+    @TestData("Payload 01 02")
+    public void nested() {
+        if (this.ready) { TestSpecification.expectedResults("Payload"); }
+    }
+
+    @Test
+    @TestIssue("KURA-987")
+    @TestLevel(Levels.UNIT)
+    @TestTechnique(Techniques.FT)
+    @TestDescription("Reads a word")
+    @TestData("Payload 01 02")
+    public void qualified() {
+        org.eclipse.kura.test.annotations.TestSpecification.expectedResults("Payload");
+    }
+}
+]]></code>
+    </test-code>
+
+    <test-code>
+        <description>Statically imported TestSpecification method (single import)</description>
+        <expected-problems>0</expected-problems>
+        <code><![CDATA[
+import static org.eclipse.kura.test.annotations.TestSpecification.expectedResults;
+
+import org.eclipse.kura.test.annotations.*;
+import org.junit.Test;
+
+public class FooTest {
+
+    @Test
+    @TestIssue("KURA-987")
+    @TestLevel(Levels.UNIT)
+    @TestTechnique(Techniques.FT)
+    @TestDescription("Reads a word")
+    @TestData("Payload 01 02")
+    public void call() {
+        expectedResults("Payload");
+    }
+}
+]]></code>
+    </test-code>
+
+    <test-code>
+        <description>Statically imported TestSpecification method (on-demand import)</description>
+        <expected-problems>0</expected-problems>
+        <code><![CDATA[
+import static org.eclipse.kura.test.annotations.TestSpecification.*;
+
+import org.eclipse.kura.test.annotations.*;
+import org.junit.Test;
+
+public class FooTest {
+
+    @Test
+    @TestIssue("KURA-987")
+    @TestLevel(Levels.UNIT)
+    @TestTechnique(Techniques.FT)
+    @TestDescription("Reads a word")
+    @TestData("Payload 01 02")
+    public void call() {
+        expectedResults("Payload");
+    }
+}
+]]></code>
+    </test-code>
+
+    <test-code>
+        <description>Other calls do not count</description>
+        <expected-problems>3</expected-problems>
+        <expected-linenumbers>12,22,32</expected-linenumbers>
+        <code><![CDATA[
+import org.eclipse.kura.test.annotations.*;
+import org.junit.Test;
+
+public class FooTest {
+
+    @Test
+    @TestIssue("KURA-987")
+    @TestLevel(Levels.UNIT)
+    @TestTechnique(Techniques.FT)
+    @TestDescription("Reads a word")
+    @TestData("Payload 01 02")
+    public void otherMethod() {
+        TestSpecification.data("Payload");
+    }
+
+    @Test
+    @TestIssue("KURA-987")
+    @TestLevel(Levels.UNIT)
+    @TestTechnique(Techniques.FT)
+    @TestDescription("Reads a word")
+    @TestData("Payload 01 02")
+    public void otherType() {
+        this.message.expectedResults("Payload");
+    }
+
+    @Test
+    @TestIssue("KURA-987")
+    @TestLevel(Levels.UNIT)
+    @TestTechnique(Techniques.FT)
+    @TestDescription("Reads a word")
+    @TestData("Payload 01 02")
+    public void unqualified() {
+        expectedResults("Payload");
+    }
+}
+]]></code>
+    </test-code>
+
+    <test-code>
+        <description>Complete test, tests without annotations (TST-01) and methods that are not tests</description>
+        <expected-problems>0</expected-problems>
+        <code><![CDATA[
+import org.eclipse.kura.test.annotations.*;
+import org.junit.Test;
+
+public class FooTest {
+
+    @Test
+    @TestIssue("KURA-987")
+    @TestLevel(Levels.UNIT)
+    @TestTechnique(Techniques.FT)
+    @TestDescription("Reads a word")
+    @TestData("Payload 01 02")
+    @TestExpectedResults("Reads 513")
+    public void annotated() {
+    }
+
+    @Test
+    public void unannotated() {
+    }
+
+    @Test
+    @TestId("KURA-T-1")
+    public void onlyId() {
+    }
+
+    @TestLevel(Levels.UNIT)
+    public void helper() {
+    }
+}
+]]></code>
+    </test-code>
+
+</test-data>

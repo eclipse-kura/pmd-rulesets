@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+
+    Copyright (c) 2026 Eurotech and/or its affiliates and others
+
+    This program and the accompanying materials are made
+    available under the terms of the Eclipse Public License 2.0
+    which is available at https://www.eclipse.org/legal/epl-2.0/
+
+    SPDX-License-Identifier: EPL-2.0
+
+    Contributors:
+     Eurotech
+
+-->
+<test-data
+    xmlns="http://pmd.sourceforge.net/rule-tests"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://pmd.sourceforge.net/rule-tests http://pmd.sourceforge.net/rule-tests_1_0_0.xsd">
+
+    <test-code>
+        <description>Annotated test without @TestDescription</description>
+        <expected-problems>1</expected-problems>
+        <expected-linenumbers>12</expected-linenumbers>
+        <expected-messages>
+            <message>TST-05: a test shall have a @TestDescription</message>
+        </expected-messages>
+        <code><![CDATA[
+import org.eclipse.kura.test.annotations.*;
+import org.junit.Test;
+
+public class FooTest {
+
+    @Test
+    @TestIssue("KURA-987")
+    @TestLevel(Levels.UNIT)
+    @TestTechnique(Techniques.FT)
+    @TestData("Payload 01 02")
+    @TestExpectedResults("Reads 513")
+    public void incomplete() {
+    }
+}
+]]></code>
+    </test-code>
+
+    <test-code>
+        <description>JUnit 5 parameterized test without @TestDescription</description>
+        <expected-problems>1</expected-problems>
+        <expected-linenumbers>12</expected-linenumbers>
+        <code><![CDATA[
+import org.eclipse.kura.test.annotations.*;
+import org.junit.jupiter.params.ParameterizedTest;
+
+public class FooTest {
+
+    @ParameterizedTest
+    @TestIssue("KURA-987")
+    @TestLevel(Levels.UNIT)
+    @TestTechnique(Techniques.FT)
+    @TestData("Payload 01 02")
+    @TestExpectedResults("Reads 513")
+    public void incomplete() {
+    }
+}
+]]></code>
+    </test-code>
+
+    <test-code>
+        <description>@TestId does not replace @TestDescription</description>
+        <expected-problems>1</expected-problems>
+        <expected-linenumbers>13</expected-linenumbers>
+        <code><![CDATA[
+import org.eclipse.kura.test.annotations.*;
+import org.junit.Test;
+
+public class FooTest {
+
+    @Test
+    @TestIssue("KURA-987")
+    @TestLevel(Levels.UNIT)
+    @TestTechnique(Techniques.FT)
+    @TestData("Payload 01 02")
+    @TestExpectedResults("Reads 513")
+    @TestId("KURA-T-1")
+    public void withId() {
+    }
+}
+]]></code>
+    </test-code>
+
+    <test-code>
+        <description>Complete test, tests without annotations (TST-01) and methods that are not tests</description>
+        <expected-problems>0</expected-problems>
+        <code><![CDATA[
+import org.eclipse.kura.test.annotations.*;
+import org.junit.Test;
+
+public class FooTest {
+
+    @Test
+    @TestIssue("KURA-987")
+    @TestLevel(Levels.UNIT)
+    @TestTechnique(Techniques.FT)
+    @TestDescription("Reads a word")
+    @TestData("Payload 01 02")
+    @TestExpectedResults("Reads 513")
+    public void annotated() {
+    }
+
+    @Test
+    public void unannotated() {
+    }
+
+    @Test
+    @TestId("KURA-T-1")
+    public void onlyId() {
+    }
+
+    @TestLevel(Levels.UNIT)
+    public void helper() {
+    }
+}
+]]></code>
+    </test-code>
+
+</test-data>
