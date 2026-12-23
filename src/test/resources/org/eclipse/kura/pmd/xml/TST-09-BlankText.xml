@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+
+    Copyright (c) 2026 Eurotech and/or its affiliates and others
+
+    This program and the accompanying materials are made
+    available under the terms of the Eclipse Public License 2.0
+    which is available at https://www.eclipse.org/legal/epl-2.0/
+
+    SPDX-License-Identifier: EPL-2.0
+
+    Contributors:
+     Eurotech
+
+-->
+<test-data
+    xmlns="http://pmd.sourceforge.net/rule-tests"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://pmd.sourceforge.net/rule-tests http://pmd.sourceforge.net/rule-tests_1_0_0.xsd">
+
+    <test-code>
+        <description>Blank text in each annotation</description>
+        <expected-problems>4</expected-problems>
+        <expected-linenumbers>7,20,31,42</expected-linenumbers>
+        <expected-messages>
+            <message>TST-09: the text of a test annotation shall not be blank</message>
+            <message>TST-09: the text of a test annotation shall not be blank</message>
+            <message>TST-09: the text of a test annotation shall not be blank</message>
+            <message>TST-09: the text of a test annotation shall not be blank</message>
+        </expected-messages>
+        <code><![CDATA[
+import org.eclipse.kura.test.annotations.*;
+import org.junit.Test;
+
+public class FooTest {
+
+    @Test
+    @TestRequirement("")
+    @TestLevel(Levels.UNIT)
+    @TestTechnique(Techniques.FT)
+    @TestDescription("Reads a word")
+    @TestData("Payload 01 02")
+    @TestExpectedResults("Reads 513")
+    public void requirement() {
+    }
+
+    @Test
+    @TestIssue("KURA-987")
+    @TestLevel(Levels.UNIT)
+    @TestTechnique(Techniques.FT)
+    @TestDescription(" ")
+    @TestData("Payload 01 02")
+    @TestExpectedResults("Reads 513")
+    public void description() {
+    }
+
+    @Test
+    @TestIssue("KURA-987")
+    @TestLevel(Levels.UNIT)
+    @TestTechnique(Techniques.FT)
+    @TestDescription("Reads a word")
+    @TestData(value = "\t\n")
+    @TestExpectedResults("Reads 513")
+    public void data() {
+    }
+
+    @Test
+    @TestIssue("KURA-987")
+    @TestLevel(Levels.UNIT)
+    @TestTechnique(Techniques.FT)
+    @TestDescription("Reads a word")
+    @TestData("Payload 01 02")
+    @TestExpectedResults("" + " ")
+    public void results() {
+    }
+}
+]]></code>
+    </test-code>
+
+    <test-code>
+        <description>Blank element of a list</description>
+        <expected-problems>1</expected-problems>
+        <expected-linenumbers>8</expected-linenumbers>
+        <code><![CDATA[
+import org.eclipse.kura.test.annotations.*;
+import org.junit.Test;
+
+public class FooTest {
+
+    @Test
+    @TestRequirement({ "DR-CAN-03",
+            "" })
+    @TestLevel(Levels.UNIT)
+    @TestTechnique(Techniques.FT)
+    @TestDescription("Reads a word")
+    @TestData("Payload 01 02")
+    @TestExpectedResults("Reads 513")
+    public void list() {
+    }
+}
+]]></code>
+    </test-code>
+
+    <test-code>
+        <description>Blank text passed to TestSpecification</description>
+        <expected-problems>2</expected-problems>
+        <expected-linenumbers>12,13</expected-linenumbers>
+        <code><![CDATA[
+import org.eclipse.kura.test.annotations.*;
+import org.junit.Test;
+
+public class FooTest {
+
+    @Test
+    @TestIssue("KURA-987")
+    @TestLevel(Levels.UNIT)
+    @TestTechnique(Techniques.FT)
+    @TestDescription("Reads a word")
+    public void call() {
+        TestSpecification.data("");
+        TestSpecification.expectedResults("  ");
+    }
+}
+]]></code>
+    </test-code>
+
+    <test-code>
+        <description>Blank text passed to a statically imported method</description>
+        <expected-problems>1</expected-problems>
+        <expected-linenumbers>15</expected-linenumbers>
+        <code><![CDATA[
+import static org.eclipse.kura.test.annotations.TestSpecification.data;
+
+import org.eclipse.kura.test.annotations.*;
+import org.junit.Test;
+
+public class FooTest {
+
+    @Test
+    @TestIssue("KURA-987")
+    @TestLevel(Levels.UNIT)
+    @TestTechnique(Techniques.FT)
+    @TestDescription("Reads a word")
+    @TestExpectedResults("Reads 513")
+    public void call() {
+        data("");
+    }
+}
+]]></code>
+    </test-code>
+
+    <test-code>
+        <description>Texts, constants, a blank @TestIssue (TST-08) and calls to other methods</description>
+        <expected-problems>0</expected-problems>
+        <code><![CDATA[
+import org.eclipse.kura.test.annotations.*;
+import org.junit.Test;
+
+public class FooTest {
+
+    @Test
+    @TestIssue("KURA-987")
+    @TestLevel(Levels.UNIT)
+    @TestTechnique(Techniques.FT)
+    @TestDescription("Reads a word")
+    @TestData("Payload 01 02")
+    @TestExpectedResults("Reads 513")
+    public void texts() {
+    }
+
+    @Test
+    @TestIssue("KURA-987")
+    @TestLevel(Levels.UNIT)
+    @TestTechnique(Techniques.FT)
+    @TestDescription(TEXT)
+    @TestData("" + TEXT)
+    @TestExpectedResults("Reads 513")
+    public void constant() {
+    }
+
+    @Test
+    @TestIssue("")
+    @TestLevel(Levels.UNIT)
+    @TestTechnique(Techniques.FT)
+    @TestDescription("Reads a word")
+    @TestData("Payload 01 02")
+    @TestExpectedResults("Reads 513")
+    public void issue() {
+    }
+
+    @Test
+    @TestIssue("KURA-987")
+    @TestLevel(Levels.UNIT)
+    @TestTechnique(Techniques.FT)
+    @TestDescription("Reads a word")
+    @TestExpectedResults("Reads 513")
+    public void argument() {
+        TestSpecification.data("%s", "");
+    }
+
+    @Test
+    @TestIssue("KURA-987")
+    @TestLevel(Levels.UNIT)
+    @TestTechnique(Techniques.FT)
+    @TestDescription("Reads a word")
+    @TestData("Payload 01 02")
+    @TestExpectedResults("Reads 513")
+    public void other() {
+        this.message.data("");
+    }
+
+    @TestDescription("")
+    public void helper() {
+    }
+}
+]]></code>
+    </test-code>
+
+</test-data>

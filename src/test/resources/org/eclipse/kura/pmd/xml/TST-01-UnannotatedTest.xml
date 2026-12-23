@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+
+    Copyright (c) 2026 Eurotech and/or its affiliates and others
+
+    This program and the accompanying materials are made
+    available under the terms of the Eclipse Public License 2.0
+    which is available at https://www.eclipse.org/legal/epl-2.0/
+
+    SPDX-License-Identifier: EPL-2.0
+
+    Contributors:
+     Eurotech
+
+-->
+<test-data
+    xmlns="http://pmd.sourceforge.net/rule-tests"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://pmd.sourceforge.net/rule-tests http://pmd.sourceforge.net/rule-tests_1_0_0.xsd">
+
+    <test-code>
+        <description>JUnit 4 test without annotations, also when ignored or fully qualified</description>
+        <expected-problems>3</expected-problems>
+        <expected-linenumbers>7,12,16</expected-linenumbers>
+        <expected-messages>
+            <message>TST-01: a test shall have the Kura test annotations</message>
+            <message>TST-01: a test shall have the Kura test annotations</message>
+            <message>TST-01: a test shall have the Kura test annotations</message>
+        </expected-messages>
+        <code><![CDATA[
+import org.eclipse.kura.test.annotations.*;
+import org.junit.Test;
+
+public class FooTest {
+
+    @Test
+    public void plain() {
+    }
+
+    @Test
+    @Ignore
+    public void ignored() {
+    }
+
+    @org.junit.Test
+    public void qualified() {
+    }
+}
+]]></code>
+    </test-code>
+
+    <test-code>
+        <description>JUnit 5 tests without annotations</description>
+        <expected-problems>5</expected-problems>
+        <expected-linenumbers>7,11,15,19,23</expected-linenumbers>
+        <code><![CDATA[
+import org.junit.jupiter.api.*;
+import org.junit.jupiter.params.ParameterizedTest;
+
+public class FooTest {
+
+    @Test
+    public void a() {
+    }
+
+    @ParameterizedTest
+    public void b() {
+    }
+
+    @RepeatedTest(2)
+    public void c() {
+    }
+
+    @TestFactory
+    public void d() {
+    }
+
+    @TestTemplate
+    public void e() {
+    }
+}
+]]></code>
+    </test-code>
+
+    <test-code>
+        <description>@TestId alone does not count as an annotation</description>
+        <expected-problems>1</expected-problems>
+        <expected-linenumbers>8</expected-linenumbers>
+        <code><![CDATA[
+import org.eclipse.kura.test.annotations.*;
+import org.junit.Test;
+
+public class FooTest {
+
+    @Test
+    @TestId("KURA-T-1")
+    public void withId() {
+    }
+}
+]]></code>
+    </test-code>
+
+    <test-code>
+        <description>Allure annotations and a TestSpecification call are not Kura annotations</description>
+        <expected-problems>1</expected-problems>
+        <expected-linenumbers>8</expected-linenumbers>
+        <code><![CDATA[
+import org.eclipse.kura.test.annotations.*;
+import org.junit.Test;
+
+public class FooTest {
+
+    @Test
+    @Issue("KURA-1")
+    public void other() {
+        TestSpecification.data("x");
+    }
+}
+]]></code>
+    </test-code>
+
+    <test-code>
+        <description>Test in a nested class</description>
+        <expected-problems>1</expected-problems>
+        <expected-linenumbers>8</expected-linenumbers>
+        <code><![CDATA[
+import org.junit.Test;
+
+public class FooTest {
+
+    public static class Inner {
+
+        @Test
+        public void nested() {
+        }
+    }
+}
+]]></code>
+    </test-code>
+
+    <test-code>
+        <description>Annotated tests, even if incomplete, and methods that are not tests</description>
+        <expected-problems>0</expected-problems>
+        <code><![CDATA[
+import org.eclipse.kura.test.annotations.*;
+import org.junit.Test;
+
+public class FooTest {
+
+    @Test
+    @TestIssue("KURA-987")
+    @TestLevel(Levels.UNIT)
+    @TestTechnique(Techniques.FT)
+    @TestDescription("Reads a word")
+    @TestData("Payload 01 02")
+    @TestExpectedResults("Reads 513")
+    public void annotated() {
+    }
+
+    @Test
+    @TestLevel(Levels.UNIT)
+    public void incomplete() {
+    }
+
+    @Before
+    public void setUp() {
+    }
+
+
+    public void givenSomething() {
+    }
+}
+]]></code>
+    </test-code>
+
+</test-data>

@@ -23,6 +23,7 @@ final class TestedRules {
 
     static final String BI_RULESET = "eurotech-java-ruleset-BI.xml";
     static final String SIL2_RULESET = "eurotech-java-ruleset-SIL2.xml";
+    static final String TEST_ANNOTATIONS_RULESET = "kura-test-annotations-ruleset.xml";
 
     /** Built-in rules referenced with overridden properties. */
     static final List<String> CONFIGURED_BUILT_IN = List.of(
@@ -55,10 +56,31 @@ final class TestedRules {
             "EJCS-X13-UnvalidatedBoundaryParameter",
             "EJCS-X14-AssertForValidation");
 
+    /** Custom rules of the test annotations ruleset. */
+    static final List<String> TEST_ANNOTATIONS = List.of(
+            "TST-01-UnannotatedTest",
+            "TST-02-MissingTestIssue",
+            "TST-03-MissingTestLevel",
+            "TST-04-MissingTestTechnique",
+            "TST-05-MissingTestDescription",
+            "TST-06-MissingTestData",
+            "TST-07-MissingTestExpectedResults",
+            "TST-08-InvalidTestIssue",
+            "TST-09-BlankText");
+
     static final List<String> BI = concat(CONFIGURED_BUILT_IN, CUSTOM_SHARED);
     static final List<String> SIL2 = concat(CONFIGURED_BUILT_IN, CUSTOM_SHARED, CUSTOM_SIL2_ONLY);
 
     private TestedRules() {
+    }
+
+    static List<String> of(String ruleset) {
+        return switch (ruleset) {
+            case BI_RULESET -> BI;
+            case SIL2_RULESET -> SIL2;
+            case TEST_ANNOTATIONS_RULESET -> TEST_ANNOTATIONS;
+            default -> throw new IllegalArgumentException("Unknown ruleset " + ruleset);
+        };
     }
 
     @SafeVarargs

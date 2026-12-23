@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+
+    Copyright (c) 2026 Eurotech and/or its affiliates and others
+
+    This program and the accompanying materials are made
+    available under the terms of the Eclipse Public License 2.0
+    which is available at https://www.eclipse.org/legal/epl-2.0/
+
+    SPDX-License-Identifier: EPL-2.0
+
+    Contributors:
+     Eurotech
+
+-->
+<test-data
+    xmlns="http://pmd.sourceforge.net/rule-tests"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://pmd.sourceforge.net/rule-tests http://pmd.sourceforge.net/rule-tests_1_0_0.xsd">
+
+    <test-code>
+        <description>Annotated test without @TestIssue</description>
+        <expected-problems>1</expected-problems>
+        <expected-linenumbers>12</expected-linenumbers>
+        <expected-messages>
+            <message>TST-02: a test shall have a @TestIssue or, if there is no issue for it, a @TestRequirement</message>
+        </expected-messages>
+        <code><![CDATA[
+import org.eclipse.kura.test.annotations.*;
+import org.junit.Test;
+
+public class FooTest {
+
+    @Test
+    @TestLevel(Levels.UNIT)
+    @TestTechnique(Techniques.FT)
+    @TestDescription("Reads a word")
+    @TestData("Payload 01 02")
+    @TestExpectedResults("Reads 513")
+    public void incomplete() {
+    }
+}
+]]></code>
+    </test-code>
+
+    <test-code>
+        <description>JUnit 5 parameterized test without @TestIssue</description>
+        <expected-problems>1</expected-problems>
+        <expected-linenumbers>12</expected-linenumbers>
+        <code><![CDATA[
+import org.eclipse.kura.test.annotations.*;
+import org.junit.jupiter.params.ParameterizedTest;
+
+public class FooTest {
+
+    @ParameterizedTest
+    @TestLevel(Levels.UNIT)
+    @TestTechnique(Techniques.FT)
+    @TestDescription("Reads a word")
+    @TestData("Payload 01 02")
+    @TestExpectedResults("Reads 513")
+    public void incomplete() {
+    }
+}
+]]></code>
+    </test-code>
+
+    <test-code>
+        <description>Empty lists count as missing</description>
+        <expected-problems>3</expected-problems>
+        <expected-linenumbers>13,23,34</expected-linenumbers>
+        <code><![CDATA[
+import org.eclipse.kura.test.annotations.*;
+import org.junit.Test;
+
+public class FooTest {
+
+    @Test
+    @TestIssue({})
+    @TestLevel(Levels.UNIT)
+    @TestTechnique(Techniques.FT)
+    @TestDescription("Reads a word")
+    @TestData("Payload 01 02")
+    @TestExpectedResults("Reads 513")
+    public void emptyIssue() {
+    }
+
+    @Test
+    @TestRequirement({})
+    @TestLevel(Levels.UNIT)
+    @TestTechnique(Techniques.FT)
+    @TestDescription("Reads a word")
+    @TestData("Payload 01 02")
+    @TestExpectedResults("Reads 513")
+    public void emptyRequirement() {
+    }
+
+    @Test
+    @TestIssue({})
+    @TestLevel(Levels.UNIT)
+    @TestTechnique(Techniques.FT)
+    @TestDescription("Reads a word")
+    @TestData("Payload 01 02")
+    @TestExpectedResults("Reads 513")
+    @TestRequirement(value = {})
+    public void bothEmpty() {
+    }
+}
+]]></code>
+    </test-code>
+
+    <test-code>
+        <description>@TestRequirement replaces @TestIssue, also next to an empty one</description>
+        <expected-problems>0</expected-problems>
+        <code><![CDATA[
+import org.eclipse.kura.test.annotations.*;
+import org.junit.Test;
+
+public class FooTest {
+
+    @Test
+    @TestRequirement("DR-CAN-05")
+    @TestLevel(Levels.UNIT)
+    @TestTechnique(Techniques.FT)
+    @TestDescription("Reads a word")
+    @TestData("Payload 01 02")
+    @TestExpectedResults("Reads 513")
+    public void requirement() {
+    }
+
+    @Test
+    @TestRequirement({ "DR-CAN-03", "DR-CAN-04" })
+    @TestLevel(Levels.UNIT)
+    @TestTechnique(Techniques.FT)
+    @TestDescription("Reads a word")
+    @TestData("Payload 01 02")
+    @TestExpectedResults("Reads 513")
+    public void requirements() {
+    }
+
+    @Test
+    @TestIssue({})
+    @TestLevel(Levels.UNIT)
+    @TestTechnique(Techniques.FT)
+    @TestDescription("Reads a word")
+    @TestData("Payload 01 02")
+    @TestExpectedResults("Reads 513")
+    @TestRequirement("DR-CAN-05")
+    public void emptyIssue() {
+    }
+}
+]]></code>
+    </test-code>
+
+    <test-code>
+        <description>Complete test, tests without annotations (TST-01) and methods that are not tests</description>
+        <expected-problems>0</expected-problems>
+        <code><![CDATA[
+import org.eclipse.kura.test.annotations.*;
+import org.junit.Test;
+
+public class FooTest {
+
+    @Test
+    @TestIssue("KURA-987")
+    @TestLevel(Levels.UNIT)
+    @TestTechnique(Techniques.FT)
+    @TestDescription("Reads a word")
+    @TestData("Payload 01 02")
+    @TestExpectedResults("Reads 513")
+    public void annotated() {
+    }
+
+    @Test
+    public void unannotated() {
+    }
+
+    @Test
+    @TestId("KURA-T-1")
+    public void onlyId() {
+    }
+
+    @TestLevel(Levels.UNIT)
+    public void helper() {
+    }
+}
+]]></code>
+    </test-code>
+
+</test-data>

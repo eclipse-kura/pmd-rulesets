@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+
+    Copyright (c) 2026 Eurotech and/or its affiliates and others
+
+    This program and the accompanying materials are made
+    available under the terms of the Eclipse Public License 2.0
+    which is available at https://www.eclipse.org/legal/epl-2.0/
+
+    SPDX-License-Identifier: EPL-2.0
+
+    Contributors:
+     Eurotech
+
+-->
+<ruleset name="Kura test annotations"
+         xmlns="http://pmd.sourceforge.net/ruleset/2.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://pmd.sourceforge.net/ruleset/2.0.0 https://pmd.sourceforge.io/ruleset_2_0_0.xsd">
+
+  <description>Traceability annotations of the Kura tests (kura-test-annotations). Apply it to the test sources only</description>
+
+  <!-- The rules look at JUnit 4 and JUnit 5 test methods. They match the annotations by simple name, so they do not
+       need JUnit or kura-test-annotations on the auxiliary class path of PMD.
+       TST-01 reports the tests without any annotation; TST-02 to TST-07 skip them. @TestId is ignored. -->
+
+  <rule name="TST-01-UnannotatedTest" language="java" since="7.27.0"
+        message="TST-01: a test shall have the Kura test annotations"
+        class="net.sourceforge.pmd.lang.rule.xpath.XPathRule">
+    <description>Test method with none of the Kura test annotations. Such a test is reported by this rule only.
+      @TestId alone does not count.</description>
+    <priority>3</priority>
+    <properties>
+      <property name="xpath"><value><![CDATA[
+//MethodDeclaration
+  [ModifierList/Annotation/@SimpleName = ('Test', 'ParameterizedTest', 'RepeatedTest', 'TestFactory', 'TestTemplate')]
+  [not(ModifierList/Annotation/@SimpleName =
+      ('TestIssue', 'TestRequirement', 'TestLevel', 'TestTechnique', 'TestDescription', 'TestData', 'TestExpectedResults'))]
+]]></value></property>
+    </properties>
+  </rule>
+
+  <rule name="TST-02-MissingTestIssue" language="java" since="7.27.0"
+        message="TST-02: a test shall have a @TestIssue or, if there is no issue for it, a @TestRequirement"
+        class="net.sourceforge.pmd.lang.rule.xpath.XPathRule">
+    <description>Annotated test method with neither @TestIssue nor @TestRequirement. An empty list counts as missing.</description>
+    <priority>3</priority>
+    <properties>
+      <property name="xpath"><value><![CDATA[
+//MethodDeclaration
+  [ModifierList/Annotation/@SimpleName = ('Test', 'ParameterizedTest', 'RepeatedTest', 'TestFactory', 'TestTemplate')]
+  [ModifierList/Annotation/@SimpleName =
+      ('TestIssue', 'TestRequirement', 'TestLevel', 'TestTechnique', 'TestDescription', 'TestData', 'TestExpectedResults')]
+  [not(ModifierList/Annotation[@SimpleName = ('TestIssue', 'TestRequirement')]
+        [not(AnnotationMemberList/MemberValuePair/MemberValueArrayInitializer[not(*)])])]
+]]></value></property>
+    </properties>
+  </rule>
+
+  <rule name="TST-03-MissingTestLevel" language="java" since="7.27.0"
+        message="TST-03: a test shall have a @TestLevel"
+        class="net.sourceforge.pmd.lang.rule.xpath.XPathRule">
+    <description>Annotated test method without @TestLevel.</description>
+    <priority>3</priority>
+    <properties>
+      <property name="xpath"><value><![CDATA[
+//MethodDeclaration
+  [ModifierList/Annotation/@SimpleName = ('Test', 'ParameterizedTest', 'RepeatedTest', 'TestFactory', 'TestTemplate')]
+  [ModifierList/Annotation/@SimpleName =
+      ('TestIssue', 'TestRequirement', 'TestLevel', 'TestTechnique', 'TestDescription', 'TestData', 'TestExpectedResults')]
+  [not(ModifierList/Annotation/@SimpleName = 'TestLevel')]
+]]></value></property>
+    </properties>
+  </rule>
+
+  <rule name="TST-04-MissingTestTechnique" language="java" since="7.27.0"
+        message="TST-04: a test shall have a @TestTechnique with at least one technique"
+        class="net.sourceforge.pmd.lang.rule.xpath.XPathRule">
+    <description>Annotated test method without @TestTechnique. An empty list counts as missing.</description>
+    <priority>3</priority>
+    <properties>
+      <property name="xpath"><value><![CDATA[
+//MethodDeclaration
+  [ModifierList/Annotation/@SimpleName = ('Test', 'ParameterizedTest', 'RepeatedTest', 'TestFactory', 'TestTemplate')]
+  [ModifierList/Annotation/@SimpleName =
+      ('TestIssue', 'TestRequirement', 'TestLevel', 'TestTechnique', 'TestDescription', 'TestData', 'TestExpectedResults')]
+  [not(ModifierList/Annotation[@SimpleName = 'TestTechnique']
+        [not(AnnotationMemberList/MemberValuePair/MemberValueArrayInitializer[not(*)])])]
+]]></value></property>
+    </properties>
+  </rule>
+
+  <rule name="TST-05-MissingTestDescription" language="java" since="7.27.0"
+        message="TST-05: a test shall have a @TestDescription"
+        class="net.sourceforge.pmd.lang.rule.xpath.XPathRule">
+    <description>Annotated test method without @TestDescription. @TestId does not replace it.</description>
+    <priority>3</priority>
+    <properties>
+      <property name="xpath"><value><![CDATA[
+//MethodDeclaration
+  [ModifierList/Annotation/@SimpleName = ('Test', 'ParameterizedTest', 'RepeatedTest', 'TestFactory', 'TestTemplate')]
+  [ModifierList/Annotation/@SimpleName =
+      ('TestIssue', 'TestRequirement', 'TestLevel', 'TestTechnique', 'TestDescription', 'TestData', 'TestExpectedResults')]
+  [not(ModifierList/Annotation/@SimpleName = 'TestDescription')]
+]]></value></property>
+    </properties>
+  </rule>
+
+  <rule name="TST-06-MissingTestData" language="java" since="7.27.0"
+        message="TST-06: a test shall have a @TestData or call TestSpecification.data"
+        class="net.sourceforge.pmd.lang.rule.xpath.XPathRule">
+    <description>Annotated test method without @TestData, whose body does not call TestSpecification.data
+      (which parametrized tests use instead).</description>
+    <priority>3</priority>
+    <properties>
+      <property name="xpath"><value><![CDATA[
+//MethodDeclaration
+  [ModifierList/Annotation/@SimpleName = ('Test', 'ParameterizedTest', 'RepeatedTest', 'TestFactory', 'TestTemplate')]
+  [ModifierList/Annotation/@SimpleName =
+      ('TestIssue', 'TestRequirement', 'TestLevel', 'TestTechnique', 'TestDescription', 'TestData', 'TestExpectedResults')]
+  [not(ModifierList/Annotation/@SimpleName = 'TestData')]
+  [not(Block//MethodCall[@MethodName = 'data']
+      [ TypeExpression/ClassType/@SimpleName = 'TestSpecification'
+        or AmbiguousName[matches(@Name, '(^|\.)TestSpecification$')]
+        or *[1][self::ArgumentList] and (
+             let $method := string(@MethodName) return //ImportDeclaration[@Static = true()]
+               [@ImportedName = concat('org.eclipse.kura.test.annotations.TestSpecification.', $method)
+                or @ImportOnDemand = true() and @ImportedName = 'org.eclipse.kura.test.annotations.TestSpecification'] ) ])]
+]]></value></property>
+    </properties>
+  </rule>
+
+  <rule name="TST-07-MissingTestExpectedResults" language="java" since="7.27.0"
+        message="TST-07: a test shall have a @TestExpectedResults or call TestSpecification.expectedResults"
+        class="net.sourceforge.pmd.lang.rule.xpath.XPathRule">
+    <description>Annotated test method without @TestExpectedResults, whose body does not call
+      TestSpecification.expectedResults (which parametrized tests use instead).</description>
+    <priority>3</priority>
+    <properties>
+      <property name="xpath"><value><![CDATA[
+//MethodDeclaration
+  [ModifierList/Annotation/@SimpleName = ('Test', 'ParameterizedTest', 'RepeatedTest', 'TestFactory', 'TestTemplate')]
+  [ModifierList/Annotation/@SimpleName =
+      ('TestIssue', 'TestRequirement', 'TestLevel', 'TestTechnique', 'TestDescription', 'TestData', 'TestExpectedResults')]
+  [not(ModifierList/Annotation/@SimpleName = 'TestExpectedResults')]
+  [not(Block//MethodCall[@MethodName = 'expectedResults']
+      [ TypeExpression/ClassType/@SimpleName = 'TestSpecification'
+        or AmbiguousName[matches(@Name, '(^|\.)TestSpecification$')]
+        or *[1][self::ArgumentList] and (
+             let $method := string(@MethodName) return //ImportDeclaration[@Static = true()]
+               [@ImportedName = concat('org.eclipse.kura.test.annotations.TestSpecification.', $method)
+                or @ImportOnDemand = true() and @ImportedName = 'org.eclipse.kura.test.annotations.TestSpecification'] ) ])]
+]]></value></property>
+    </properties>
+  </rule>
+
+  <rule name="TST-08-InvalidTestIssue" language="java" since="7.27.0"
+        message="TST-08: the value of @TestIssue shall be a Jira issue key, as in KURA-987"
+        class="net.sourceforge.pmd.lang.rule.xpath.XPathRule">
+    <description>Value of @TestIssue that does not match issuePattern. Values that are not string literals (as
+      constants) are not checked.</description>
+    <priority>3</priority>
+    <properties>
+      <property name="issuePattern" type="String" value="^[A-Z][A-Z0-9_]+-[1-9][0-9]*$"
+                description="Regex of the issue keys accepted in @TestIssue"/>
+      <property name="xpath"><value><![CDATA[
+//MethodDeclaration
+  [ModifierList/Annotation/@SimpleName = ('Test', 'ParameterizedTest', 'RepeatedTest', 'TestFactory', 'TestTemplate')]
+  /ModifierList/Annotation[@SimpleName = 'TestIssue']
+  /AnnotationMemberList/MemberValuePair/(. | MemberValueArrayInitializer)/*[not(self::MemberValueArrayInitializer)]
+  [not(descendant-or-self::*[not(self::StringLiteral or self::InfixExpression)])]
+  [not(matches(string-join(descendant-or-self::StringLiteral/@ConstValue, ''), $issuePattern))]
+]]></value></property>
+    </properties>
+  </rule>
+
+  <rule name="TST-09-BlankText" language="java" since="7.27.0"
+        message="TST-09: the text of a test annotation shall not be blank"
+        class="net.sourceforge.pmd.lang.rule.xpath.XPathRule">
+    <description>Blank value in @TestRequirement, @TestDescription, @TestData or @TestExpectedResults, or blank
+      text passed to TestSpecification. Values that are not string literals (as constants) are not checked.</description>
+    <priority>3</priority>
+    <properties>
+      <property name="xpath"><value><![CDATA[
+//MethodDeclaration
+  [ModifierList/Annotation/@SimpleName = ('Test', 'ParameterizedTest', 'RepeatedTest', 'TestFactory', 'TestTemplate')]
+  /( ModifierList/Annotation[@SimpleName = ('TestRequirement', 'TestDescription', 'TestData', 'TestExpectedResults')]
+       /AnnotationMemberList/MemberValuePair/(. | MemberValueArrayInitializer)/*[not(self::MemberValueArrayInitializer)]
+     | Block//MethodCall[@MethodName = ('data', 'expectedResults')]
+      [ TypeExpression/ClassType/@SimpleName = 'TestSpecification'
+        or AmbiguousName[matches(@Name, '(^|\.)TestSpecification$')]
+        or *[1][self::ArgumentList] and (
+             let $method := string(@MethodName) return //ImportDeclaration[@Static = true()]
+               [@ImportedName = concat('org.eclipse.kura.test.annotations.TestSpecification.', $method)
+                or @ImportOnDemand = true() and @ImportedName = 'org.eclipse.kura.test.annotations.TestSpecification'] ) ]
+       /ArgumentList/*[1] )
+  [not(descendant-or-self::*[not(self::StringLiteral or self::InfixExpression)])]
+  [normalize-space(string-join(descendant-or-self::StringLiteral/@ConstValue, '')) = '']
+]]></value></property>
+    </properties>
+  </rule>
+
+</ruleset>
